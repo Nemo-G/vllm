@@ -302,6 +302,16 @@ class P2pNcclConnector(KVConnectorBase_V1):
             remote_address = ip + ":" + str(port + self._rank)
 
             kv_cache = extract_kv_from_layer(kv_layer, request.block_ids)
+            if kv_cache is None:
+                logger.warning(
+                    "Skipping KV transfer for unsupported cache layout: "
+                    "request_id=%s layer_name=%s kv_layer_shape=%s attn_metadata=%s",
+                    request_id,
+                    layer_name,
+                    tuple(kv_layer.shape),
+                    type(attn_metadata).__name__,
+                )
+                continue
             self.p2p_nccl_engine.send_tensor(
                 request_id + "#" + layer_name, kv_cache, remote_address
             )

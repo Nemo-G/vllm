@@ -1,0 +1,36 @@
+{
+  "tag": "auto-save-2026-03-05-01-20-18-844",
+  "timestamp": "2026-03-05T01:20:18.845+08:00",
+  "type": "automatic",
+  "history": [
+    {
+      "type": "user",
+      "text": "hi"
+    }
+  ],
+  "clientHistory": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "hi"
+        }
+      ]
+    }
+  ],
+  "description": "Auto-save triggered by: quit",
+  "conversationRecord": {
+    "sessionId": "45db7e45-bf13-464a-afe0-e491709afe64",
+    "projectHash": "10b0c2440d6af3955bbfe97be12824ab5d85ac16820a34ccdcf3899fb07db784",
+    "startTime": "2026-03-04T17:20:06.386Z",
+    "lastUpdated": "2026-03-04T17:20:06.386Z",
+    "messages": [
+      {
+        "id": "c4850017-48eb-47ec-a029-880e65fbf72a",
+        "timestamp": "2026-03-04T17:20:06.386Z",
+        "type": "user",
+        "content": "hi"
+      }
+    ]
+  }
+}

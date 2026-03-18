@@ -1,0 +1,66 @@
+glm46:
+    image: unity-cn-registry.cn-shanghai.cr.aliyuncs.com/codesearch/vllm/vllm-openai:v0.11.0
+    container_name: glm
+    restart: unless-stopped
+    network_mode: host
+    ipc: host
+    privileged: true
+    shm_size: 100g
+    entrypoint: ["vllm",
+      "serve", "/data00/GLM-4.6-FP8",
+      "--tensor-parallel-size", "8",
+      "--served-model-name", "GLM-4.6-FP8", 
+      "--enable-expert-parallel",
+      "--trust-remote-code", 
+      "--enable-auto-tool-choice", 
+      "--tool-call-parser", "glm45", 
+      "--reasoning-parser", "glm45",
+      
+      # 调度和批处理优化（移除EPLB相关参数）
+      "--max-num-seq", "32",
+      "--max-num-batched-tokens", "131072",
+      "--scheduler-delay-factor", "0.0",
+      "--scheduling-policy", "fcfs",
+      "--enable-chunked-prefill",
+      
+      # 内存优化（修正KV缓存数据类型以解决FlashInfer编译问题）
+      "--gpu-memory-utilization", "0.95",
+      "--kv-cache-dtype", "bf16",  # 修正：统一为bf16避免混合精度问题
+      "--enable-prefix-caching",
+      "--swap-space", "4",
+      
+      # 其他性能优化
+      "--disable-custom-all-reduce",
+      "--enforce-eager"
+    ]
+    environment:
+      # 注意力和计算优化（保留FlashInfer但使用兼容配置）
+      - VLLM_ATTENTION_BACKEND=FLASHINFER
+      # 内存分配优化
+      - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True,garbage_collection_threshold:0.8
+      # GPU通信优化
+      - CUDA_DEVICE_MAX_CONNECTIONS=32
+      - NCCL_IB_TIMEOUT=25
+      # CPU优化
+      - OMP_NUM_THREADS=96
+      - MKL_NUM_THREADS=96
+      - TORCH_NUM_THREADS=96
+      # 基础配置
+      - TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=1
+      - CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+    security_opt:
+      - seccomp:unconfined
+    stdin_open: true
+    tty: true
+    cap_add:
+      - ALL
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

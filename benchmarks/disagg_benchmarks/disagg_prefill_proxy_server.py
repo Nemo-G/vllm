@@ -49,8 +49,23 @@ def parse_args():
     parser.add_argument(
         "--kv-host",
         type=str,
-        default="localhost",
-        help="Hostname or IP used by KV transfer (default: localhost)",
+        default=None,
+        help=(
+            "Legacy shorthand for using the same hostname or IP for both "
+            "prefill and decode KV transfer endpoints"
+        ),
+    )
+    parser.add_argument(
+        "--prefill-kv-host",
+        type=str,
+        default=None,
+        help="Hostname or IP used by the prefill KV transfer endpoint",
+    )
+    parser.add_argument(
+        "--decode-kv-host",
+        type=str,
+        default=None,
+        help="Hostname or IP used by the decode KV transfer endpoint",
     )
     parser.add_argument(
         "--prefill-kv-port",
@@ -78,8 +93,11 @@ def main():
     DECODE_SERVICE_URL = args.decode_url
     PORT = args.port
 
-    PREFILL_KV_ADDR = f"{args.kv_host}:{args.prefill_kv_port}"
-    DECODE_KV_ADDR = f"{args.kv_host}:{args.decode_kv_port}"
+    prefill_kv_host = args.prefill_kv_host or args.kv_host or "localhost"
+    decode_kv_host = args.decode_kv_host or args.kv_host or "localhost"
+
+    PREFILL_KV_ADDR = f"{prefill_kv_host}:{args.prefill_kv_port}"
+    DECODE_KV_ADDR = f"{decode_kv_host}:{args.decode_kv_port}"
 
     logger.info(
         "Proxy resolved KV addresses -> prefill: %s, decode: %s",
